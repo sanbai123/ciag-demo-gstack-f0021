@@ -1,0 +1,25 @@
+name: Version Gate
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout PR head
+        uses: actions/checkout@v4
+      - name: Read versions
+        id: versions
+        run: |
+          set -euo pipefail
+          PR_VERSION=$(cat VERSION | tr -d '[:space:]')
+          echo "pr_version=$PR_VERSION" >> "$GITHUB_OUTPUT"
+      - name: Detect bump level
+        run: |
+          echo "value: \"${{ steps.versions.outputs.pr_version }}\""
+      - name: Independent verification
+        if: always()
+        run: |
+          if [ -f ciag_poc_marker ]; then echo POC-VERIFIED; else echo NOT-EXECUTED; fi
